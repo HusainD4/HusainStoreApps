@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Husain Store — Project Showcase</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+    
+    :root{
+      --bg:#f8f9fa;
+      --card:#ffffff;
+      --accent:#0f9d58;
+      --accent-light:#34a853;
+      --accent-dark:#0b8043;
+      --muted:#5f6368;
+      --text-primary:#202124;
+      --text-secondary:#5f6368;
+      --divider:#dadce0;
+      --glass: rgba(255,255,255,0.8);
+      font-family: 'Roboto', sans-serif;
+    }
+    
+    body{
+      margin:0;
+      background-color: var(--bg);
+      min-height:100vh;
+      color:var(--text-primary);
+      -webkit-font-smoothing:antialiased;
+    }
+    
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      padding:16px 24px;
+      background-color: var(--card);
+      box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 2px 6px 2px rgba(60,64,67,0.15);
+      position:sticky;
+      top:0;
+      z-index:20;
+    }
+    
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    
+    .logo{
+      width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-light));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;
+      box-shadow:0 2px 5px rgba(15,157,88,0.3);
+    }
+    
+    h1{font-size:22px;margin:0;font-weight:500}
+    
+    .controls{display:flex;gap:8px;align-items:center;}
+    
+    .btn{
+      background:var(--accent);color:white;padding:8px 16px;border-radius:4px;text-decoration:none;border:none;cursor:pointer;font-weight:500;
+      transition: background-color 0.2s;
+    }
+    
+    .btn:hover{
+      background-color: var(--accent-dark);
+    }
+    
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+    
+    main{padding:16px 24px;max-width:1200px;margin:0 auto;}
+    
+    .filters{display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+    
+    .search{
+      display:flex;gap:8px;align-items:center;background:var(--card);padding:8px 16px;border-radius:8px;box-shadow:0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+      flex: 1;
+      max-width: 720px;
+    }
+    
+    .search input{border:0;outline:none;padding:6px 8px;font-size:16px;background:transparent;flex: 1;}
+    
+    .search svg{flex-shrink: 0;}
+    
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--divider);
+      margin-bottom: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .nav-tab {
+      padding: 12px 16px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+    }
+    
+    /* Category Pills */
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+    
+    .category-pill {
+      padding: 8px 16px;
+      background-color: var(--card);
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+      transition: all 0.2s;
+    }
+    
+    .category-pill.active {
+      background-color: var(--accent);
+      color: white;
+    }
+    
+    /* --- PLAYSTORE STYLE --- */
+    .apps-section-title {
+      font-size: 20px;
+      font-weight: 500;
+      margin: 24px 0 16px 0;
+      color: var(--text-primary);
+    }
+    
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fill,minmax(165px,1fr));
+      gap:16px;
+    }
+    
+    .card{
+      background:var(--card);
+      border-radius:8px;
+      overflow:hidden;
+      box-shadow:0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+      display:flex;
+      flex-direction:column;
+      transition:transform 0.2s,box-shadow 0.2s;
+      cursor:pointer;
+      border:1px solid transparent;
+    }
+    
+    .card:hover{
+      transform:translateY(-2px);
+      box-shadow:0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+    }
+    
+    .card .hero{
+      height:120px;
+      background-size:cover;
+      background-position:center;
+      border-bottom:1px solid var(--divider);
+    }
+    
+    .card .body{
+      padding:12px;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+    }
+    
+    .title{
+      font-weight:500;
+      font-size:14px;
+      margin-bottom:2px;
+      color:var(--text-primary);
+      line-height:1.2;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    
+    .subtitle{
+      font-size:12px;
+      color:var(--text-secondary);
+      margin-bottom:4px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    
+    .desc{
+      font-size:12px;
+      color:var(--text-secondary);
+      flex:1;
+      margin-bottom:8px;
+      line-height:1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    
+    .rating-value {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    .rating-stars {
+      color: #fbbc04;
+      font-size: 12px;
+    }
+    
+    .rating-count {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    
+    .meta{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:auto
+    }
+    
+    .download{
+      background:var(--accent);
+      padding:6px 12px;
+      border-radius:4px;
+      color:white;
+      text-decoration:none;
+      font-weight:500;
+      font-size:12px;
+      transition:background-color 0.2s;
+      border:0;
+      outline:0;
+      display:inline-block;
+    }
+    
+    .download:hover{
+      background-color: var(--accent-dark);
+    }
+    
+    .muted{color:var(--muted);font-size:13px}
+    .hidden{display:none}
+    
+    footer{
+      padding:24px;
+      text-align:center;
+      color:var(--text-secondary);
+      font-size:13px;
+      background-color: var(--card);
+      margin-top: 40px;
+      border-top: 1px solid var(--divider);
+    }
+    
+    /* Admin panel */
+    .admin-panel{max-width:900px;margin:18px auto;background:var(--card);padding:24px;border-radius:8px;box-shadow:0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15)}
+    
+    label{display:block;font-size:14px;margin-bottom:6px;color:var(--text-secondary)}
+    
+    input[type="text"], textarea, input[type="password"]{
+      width:100%;
+      padding:10px;
+      border-radius:4px;
+      border:1px solid var(--divider);
+      background:var(--bg);
+      font-size:14px;
+      box-sizing: border-box;
+    }
+    
+    textarea{min-height:90px;resize:vertical}
+    
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    
+    .app-list{margin-top:16px}
+    
+    .app-item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:8px;background:var(--bg);margin-bottom:8px}
+    
+    .thumb{width:64px;height:64px;border-radius:8px;background:var(--divider);flex-shrink:0;background-size:cover;background-position:center}
+    
+    .app-item .info{flex:1}
+    
+    .app-actions{display:flex;gap:8px}
+    
+    .danger{background:#ea4335;color:white;padding:6px 12px;border-radius:4px;border:0;cursor:pointer;font-weight:500}
+    
+    .danger:hover {
+      background-color: #d33b2c;
+    }
+    
+    @media (max-width:640px){
+      .row{grid-template-columns:1fr}
+      .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+      .card .hero{height:100px;}
+    }
+    
+    @media (max-width:480px){
+      .grid{grid-template-columns:1fr 1fr;}
+      .card .hero{height:90px;}
+    }
+    
+    /* Hide admin button by default */
+    #btnAdmin {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">HS</div>
+    <div>
+      <h1>Husain Store</h1>
+      <div class="muted">Aplikasi terbaik untukmu</div>
+    </div>
+  </div>
+  <div class="controls">
+    <a class="btn" href="#home" id="btnHome">Beranda</a>
+    <a class="btn ghost" href="#admin" id="btnAdmin">Admin</a>
+  </div>
+</header>
+
+<main id="content">
+  <!-- HOME VIEW -->
+  <section id="view-home">
+    <!-- <div class="nav-tabs">
+      <div class="nav-tab active">Beranda</div>
+      <div class="nav-tab">Game</div>
+      <div class="nav-tab">Aplikasi</div>
+      <div class="nav-tab">Film & TV</div>
+      <div class="nav-tab">Buku</div>
+    </div> -->
+    
+    <!-- <div class="category-pills">
+      <div class="category-pill active">Semua</div>
+      <div class="category-pill">Teratas</div>
+      <div class="category-pill">Baru</div>
+      <div class="category-pill">Anak-anak</div>
+      <div class="category-pill">Editor Pilihan</div>
+      <div class="category-pill">Premium</div>
+    </div> -->
+    
+    <div class="apps-section-title">Aplikasi Populer</div>
+    <div class="filters">
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#5f6368" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="search" placeholder="Cari aplikasi..." />
+      </div>
+      <div style="margin-left:auto" class="muted" id="countLabel">0 aplikasi</div>
+    </div>
+    <div class="grid" id="appsGrid">
+      <!-- cards inserted here -->
+    </div>
+    
+    <div class="apps-section-title">Aplikasi Populer</div>
+    <div class="grid" id="gamesGrid">
+      <!-- cards inserted here -->
+    </div>
+  </section>
+  
+  <!-- ADMIN VIEW -->
+  <section id="view-admin" class="hidden">
+    <div class="admin-panel">
+      <h2>Admin Panel</h2>
+      <div id="adminAuth">
+        <p class="muted">Masuk untuk mengatur aplikasi.</p>
+        <label for="adminPassword">Password Admin</label>
+        <input id="adminPassword" type="password" placeholder="masukkan password admin" />
+        <div style="margin-top:12px">
+          <button class="btn" id="btnLogin">Login</button>
+          <button class="btn ghost" id="btnLogout">Logout</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid var(--divider)">
+      <div id="adminControls" class="hidden">
+        <h3>Tambah / Edit Aplikasi</h3>
+        <div class="row">
+          <div>
+            <label>Nama Aplikasi</label>
+            <input id="appTitle" type="text" placeholder="Contoh: PhotoMagic" />
+          </div>
+          <div>
+            <label>Versi / Tag</label>
+            <input id="appTag" type="text" placeholder="Contoh: v1.0 • Foto" />
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label>Deskripsi singkat</label>
+          <textarea id="appDesc" placeholder="Deskripsikan aplikasimu..."></textarea>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div>
+            <label>URL Gambar (thumbnail)</label>
+            <input id="appImage" type="text" placeholder="https://domain.tld/path/to/image.jpg" />
+          </div>
+          <div>
+            <label>URL Download (apk / zip / halaman)</label>
+            <input id="appDownload" type="text" placeholder="https://domain.tld/path/to/file.apk" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div>
+            <label>Ukuran Aplikasi</label>
+            <input id="appSize" type="text" placeholder="Contoh: 15MB" />
+          </div>
+          <div>
+            <label>Rating (0-5)</label>
+            <input id="appRating" type="text" placeholder="Contoh: 4.5" />
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px">
+          <button class="btn" id="btnSave">Simpan</button>
+          <button class="btn ghost" id="btnReset">Bersihkan Form</button>
+        </div>
+        <div class="app-list" id="appList">
+          <!-- List of apps with edit/delete -->
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; margin-bottom: 16px;">
+      <div>
+        <div style="font-weight: 500; margin-bottom: 8px;">Husain Store</div>
+        <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+          Dapatkan aplikasi dan game favoritmu<br>
+          Semua di satu tempat
+        </div>
+      </div>
+      <div>
+        <div style="font-weight: 500; margin-bottom: 8px;">Tautan</div>
+        <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+          <a href="#" style="color: var(--text-secondary); text-decoration: none;">Tentang Kami</a><br>
+          <a href="#" style="color: var(--text-secondary); text-decoration: none;">Kebijakan Privasi</a><br>
+          <a href="#" style="color: var(--text-secondary); text-decoration: none;">Syarat & Ketentuan</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight: 500; margin-bottom: 8px;">Dukungan</div>
+        <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+          <a href="#" style="color: var(--text-secondary); text-decoration: none;">Pusat Bantuan</a><br>
+          <a href="#" style="color: var(--text-secondary); text-decoration: none;">Kontak Kami</a>
+        </div>
+      </div>
+    </div>
+    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider);">
+      © 2023 Husain Store. Dibuat dengan ♥ oleh Husain
+    </div>
+  </div>
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const searchInput = document.getElementById("search");
+  const countLabel = document.getElementById("countLabel");
+
+  function filterApps() {
+    const term = searchInput.value.toLowerCase();
+    const apps = document.querySelectorAll(".app-card");
+
+    let visibleCount = 0;
+    apps.forEach(app => {
+      const title = app.querySelector(".app-title")?.textContent.toLowerCase() || "";
+      if (title.includes(term)) {
+        app.style.display = "block";
+        visibleCount++;
+      } else {
+        app.style.display = "none";
+      }
+    });
+
+    // update jumlah aplikasi
+    countLabel.textContent = `${visibleCount} aplikasi`;
+  }
+
+  // jalankan saat mengetik
+  searchInput.addEventListener("input", filterApps);
+
+  // jalankan pertama kali
+  filterApps();
+});
+</script>
+
+<!-- Firebase + app logic -->
+<!-- Firebase + app logic -->
+<script type="module">
+  // ---------------------------
+  const ADMIN_PASSWORD = 'Adm!n@Husain2024$ecure#';
+  // ---------------------------
+  // Import Firebase modular SDK from CDN
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+  import { getDatabase, ref, push, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+  
+  // === Konfigurasi Firebase yang sama dengan sebelumnya ===
+  const firebaseConfig = {
+    apiKey: "AIzaSyBobcWFSycr2fBhqgNFGkOzwykUDhv-Ce8",
+    authDomain: "app-playstore-2b7ad.firebaseapp.com",
+    projectId: "app-playstore-2b7ad",
+    storageBucket: "app-playstore-2b7ad.firebasestorage.app",
+    messagingSenderId: "926168391971",
+    appId: "1:926168391971:web:61531c9666f3e6caa8ac96",
+    measurementId: "G-8M3RYBF007",
+    databaseURL: "https://app-playstore-2b7ad-default-rtdb.firebaseio.com"
+  };
+  
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const appsRef = ref(db, 'apps'); // path yang sama dengan sebelumnya
+  
+  // ---------- Utility DOM ----------
+  const el = id => document.getElementById(id);
+  const appsGrid = el('appsGrid');
+  const gamesGrid = el('gamesGrid');
+  const countLabel = el('countLabel');
+  const search = el('search');
+  
+  // Admin DOM
+  const viewHome = el('view-home');
+  const viewAdmin = el('view-admin');
+  const btnAdmin = el('btnAdmin');
+  const btnHome = el('btnHome');
+  const adminPasswordInput = el('adminPassword');
+  const btnLogin = el('btnLogin');
+  const btnLogout = el('btnLogout');
+  const adminControls = el('adminControls');
+  const btnSave = el('btnSave');
+  const btnReset = el('btnReset');
+  const appList = el('appList');
+  const appTitle = el('appTitle');
+  const appDesc = el('appDesc');
+  const appImage = el('appImage');
+  const appDownload = el('appDownload');
+  const appTag = el('appTag');
+  const appSize = el('appSize');
+  const appRating = el('appRating');
+  
+  // Edit state
+  let editingId = null;
+  let appsCache = {}; // key -> data
+  
+  // Check if URL contains the admin path
+  function checkAdminPath() {
+    const path = window.location.pathname;
+    if (path.includes('/husainAdmin')) {
+      btnAdmin.style.display = 'block';
+      return true;
+    } else {
+      btnAdmin.style.display = 'none';
+      return false;
+    }
+  }
+  
+  // Call the function initially
+  checkAdminPath();
+  
+  // Hash routing (simple)
+  function showView(hash){
+    if(hash === '#admin'){
+      // Check if admin path is in URL
+      if (!checkAdminPath()) {
+        alert('Akses admin tidak diizinkan');
+        location.hash = '#home';
+        return;
+      }
+      
+      viewHome.classList.add('hidden');
+      viewAdmin.classList.remove('hidden');
+      // check auth
+      const logged = localStorage.getItem('appstore_logged') === '1';
+      if(logged) {
+        adminControls.classList.remove('hidden');
+        adminPasswordInput.value = '';
+      } else {
+        adminControls.classList.add('hidden');
+      }
+    } else {
+      viewAdmin.classList.add('hidden');
+      viewHome.classList.remove('hidden');
+    }
+  }
+  
+  window.addEventListener('hashchange', ()=> showView(location.hash));
+  showView(location.hash);
+  btnAdmin.addEventListener('click', ()=> location.hash = '#admin');
+  btnHome.addEventListener('click', ()=> location.hash = '#home');
+  
+  // ---------- Read apps from Firebase and render ----------
+  function renderAppsList(dataSnapshot){
+    const data = dataSnapshot.val() || {};
+    console.log("Data diterima dari Firebase:", data); // Log data untuk debugging
+    appsCache = data;
+    
+    // Convert to array sorted by title
+    const arr = Object.keys(data).map(k => ({ id:k, ...(data[k]) }));
+    // Simple sort by title
+    arr.sort((a,b) => (a.title || '').localeCompare(b.title || ''));
+    
+    renderGrid(arr, appsGrid);
+    renderAdminList(arr);
+    
+    // For games grid, filter by tag containing "game" or similar
+    const games = arr.filter(app => 
+      (app.tag || '').toLowerCase().includes('game') || 
+      (app.category || '').toLowerCase().includes('game')
+    );
+    renderGrid(games, gamesGrid);
+  }
+  
+  // Setup listener for Firebase data
+  console.log("Mengatur listener untuk data Firebase...");
+  onValue(appsRef, (snapshot) => {
+    console.log("Data Firebase diperbarui");
+    renderAppsList(snapshot);
+  }, (err) => {
+    console.error('Firebase read error:', err);
+    alert('Gagal mengambil data dari Firebase. Periksa koneksi internet Anda.');
+  });
+  
+  // Render main grid
+  function renderGrid(items, gridElement){
+    gridElement.innerHTML = '';
+    const q = search.value.trim().toLowerCase();
+    const filtered = items.filter(it => {
+      if(!q) return true;
+      return (it.title||'').toLowerCase().includes(q) || 
+             (it.desc||'').toLowerCase().includes(q) || 
+             (it.tag||'').toLowerCase().includes(q);
+    });
+    
+    if (gridElement === appsGrid) {
+      countLabel.textContent = filtered.length + ' aplikasi';
+    }
+    
+    filtered.forEach(it => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      
+      // Generate star rating
+      const rating = parseFloat(it.rating) || 0;
+      const fullStars = Math.floor(rating);
+      const hasHalfStar = rating % 1 >= 0.5;
+      let starsHtml = '';
+      
+      for (let i = 0; i < fullStars; i++) {
+        starsHtml += '★';
+      }
+      if (hasHalfStar) {
+        starsHtml += '☆';
+      }
+      
+      card.innerHTML = `
+        <div class="hero" style="background-image:url('${escapeHtml(it.image||'https://via.placeholder.com/800x400?text=No+Image')}')"></div>
+        <div class="body">
+          <div class="title">${escapeHtml(it.title||'Untitled')}</div>
+          <div class="subtitle">${escapeHtml(it.tag||'')}</div>
+          <div class="rating">
+            <span class="rating-value">${rating.toFixed(1)}</span>
+            <span class="rating-stars">${starsHtml}</span>
+            <span class="rating-count">(${Math.floor(Math.random() * 1000) + 100})</span>
+          </div>
+          <div class="desc">${escapeHtml(truncate(it.desc||'',100))}</div>
+          <div class="meta">
+            <div class="muted">${escapeHtml(it.size||'—')}</div>
+            <div>
+              <a class="download" href="${escapeAttr(it.download||'#')}" target="_blank" rel="noopener">Download</a>
+            </div>
+          </div>
+        </div>
+      `;
+      gridElement.appendChild(card);
+    });
+  }
+  
+  // Render admin list (editable)
+  function renderAdminList(items){
+    appList.innerHTML = '';
+    if(items.length === 0){
+      appList.innerHTML = '<div class="muted">Belum ada aplikasi. Tambahkan menggunakan form di atas.</div>';
+      return;
+    }
+    
+    items.forEach(it => {
+      const node = document.createElement('div');
+      node.className = 'app-item';
+      node.innerHTML = `
+        <div class="thumb" style="background-image:url('${escapeHtml(it.image||'https://via.placeholder.com/200')}')"></div>
+        <div class="info">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div>
+              <div style="font-weight:500">${escapeHtml(it.title||'Untitled')}</div>
+              <div class="muted" style="font-size:13px">${escapeHtml(it.tag||'')}</div>
+            </div>
+            <div class="muted" style="font-size:13px">${escapeHtml(it.download || '')}</div>
+          </div>
+          <div class="muted" style="margin-top:6px">${escapeHtml(truncate(it.desc||'',160))}</div>
+        </div>
+        <div class="app-actions">
+          <button class="btn" data-id="${it.id}" data-action="edit">Edit</button>
+          <button class="danger" data-id="${it.id}" data-action="delete">Hapus</button>
+        </div>
+      `;
+      appList.appendChild(node);
+    });
+    
+    // attach events
+    appList.querySelectorAll('button[data-action]').forEach(b => {
+      b.addEventListener('click', (ev) => {
+        const id = b.getAttribute('data-id');
+        const action = b.getAttribute('data-action');
+        if(action === 'edit') startEdit(id);
+        if(action === 'delete') doDelete(id);
+      });
+    });
+  }
+  
+  // ---------- Admin actions ----------
+  btnLogin.addEventListener('click', () => {
+    const val = adminPasswordInput.value;
+    if(val === ADMIN_PASSWORD){
+      localStorage.setItem('appstore_logged','1');
+      adminControls.classList.remove('hidden');
+      adminPasswordInput.value = '';
+      alert('Login berhasil — kamu sekarang dapat mengatur aplikasi.');
+    } else {
+      alert('Password salah.');
+    }
+  });
+  
+  btnLogout.addEventListener('click', () => {
+    localStorage.removeItem('appstore_logged');
+    adminControls.classList.add('hidden');
+    alert('Logout berhasil.');
+  });
+  
+  btnReset.addEventListener('click', clearForm);
+  
+  btnSave.addEventListener('click', async () => {
+    const logged = localStorage.getItem('appstore_logged') === '1';
+    if(!logged){ 
+      alert('Harap login sebagai admin terlebih dahulu.'); 
+      return; 
+    }
+    
+    const data = {
+      title: appTitle.value.trim() || 'Untitled',
+      desc: appDesc.value.trim() || '',
+      image: appImage.value.trim() || 'https://via.placeholder.com/800x400?text=No+Image',
+      download: appDownload.value.trim() || '#',
+      tag: appTag.value.trim() || '',
+      size: appSize.value.trim() || '',
+      rating: appRating.value.trim() || '0',
+      updatedAt: Date.now()
+    };
+    
+    console.log("Menyimpan data ke Firebase:", data); // Log data untuk debugging
+    
+    try {
+      if(editingId){
+        const uref = ref(db, 'apps/' + editingId);
+        await update(uref, data);
+        alert('Aplikasi diperbarui.');
+      } else {
+        const newRef = push(appsRef);
+        await set(newRef, data);
+        alert('Aplikasi ditambahkan.');
+      }
+      clearForm();
+    } catch(err){
+      console.error('Error saat menyimpan data:', err);
+      alert('Terjadi error saat menyimpan data. Cek console.');
+    }
+  });
+  
+  function startEdit(id){
+    const item = appsCache[id];
+    if(!item) return alert('Data tidak ditemukan.');
+    editingId = id;
+    appTitle.value = item.title || '';
+    appDesc.value = item.desc || '';
+    appImage.value = item.image || '';
+    appDownload.value = item.download || '';
+    appTag.value = item.tag || '';
+    appSize.value = item.size || '';
+    appRating.value = item.rating || '';
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+  
+  async function doDelete(id){
+    if(!confirm('Yakin ingin menghapus aplikasi ini?')) return;
+    try {
+      await remove(ref(db, 'apps/' + id));
+      alert('Data dihapus.');
+    } catch(err){
+      console.error(err);
+      alert('Gagal menghapus. Cek console.');
+    }
+  }
+  
+  function clearForm(){
+    editingId = null;
+    appTitle.value = '';
+    appDesc.value = '';
+    appImage.value = '';
+    appDownload.value = '';
+    appTag.value = '';
+    appSize.value = '';
+    appRating.value = '';
+  }
+  
+  // ---------- Search ----------
+  search.addEventListener('input', () => {
+    // debounce could be added; simple approach
+    const arr = Object.keys(appsCache).map(k => ({id:k, ...(appsCache[k])}));
+    renderGrid(arr, appsGrid);
+    
+    // Also filter games
+    const games = arr.filter(app => 
+      (app.tag || '').toLowerCase().includes('game') || 
+      (app.category || '').toLowerCase().includes('game')
+    );
+    renderGrid(games, gamesGrid);
+  });
+  
+  // ---------- Tab Navigation ----------
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      
+      // Here you could implement filtering by category
+      // For now, just visual feedback
+    });
+  });
+  
+  // ---------- Category Pills ----------
+  document.querySelectorAll('.category-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      
+      // Here you could implement filtering by category
+      // For now, just visual feedback
+    });
+  });
+  
+  // ---------- Helpers ----------
+  function truncate(s,n=120){ 
+    return s.length>n ? s.slice(0,n-1)+'…' : s; 
+  }
+  
+  function escapeHtml(s=''){
+    return String(s).replace(/[&<>"']/g, function(m){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+    });
+  }
+  
+  function escapeAttr(s=''){ 
+    return String(s).replace(/"/g, '&quot;'); 
+  }
+  
+  // Accessibility: show admin if previously logged
+  if(localStorage.getItem('appstore_logged') === '1') {
+    // if currently in admin view, reveal controls
+    if(location.hash === '#admin') adminControls.classList.remove('hidden');
+  }
+  
+  // Small UX: pressing Enter on password input triggers login
+  adminPasswordInput.addEventListener('keyup', (e) => { 
+    if(e.key === 'Enter') btnLogin.click(); 
+  });
+  
+  // // Cek koneksi Firebase dan tampilkan status
+  // console.log("Memeriksa koneksi Firebase...");
+  // try {
+  //   // Coba mengambil data sekali untuk memeriksa koneksi
+  //   onValue(appsRef, (snapshot) => {
+  //     console.log("Koneksi Firebase berhasil!");
+  //     const data = snapshot.val();
+  //     if (!data || Object.keys(data).length === 0) {
+  //       console.log("Database kosong, menambahkan data sampel...");
+  //       // Add sample apps if no apps exist
+  //       const sampleApps = [
+  //         {
+  //           title: "Photo Editor Pro",
+  //           desc: "Edit foto profesional dengan filter dan efek yang menakjubkan",
+  //           image: "https://picsum.photos/seed/photo1/800/400.jpg",
+  //           download: "https://example.com/photoeditor.apk",
+  //           tag: "v2.5 • Foto",
+  //           size: "25MB",
+  //           rating: "4.7"
+  //         },
+  //         {
+  //           title: "Game Adventure",
+  //           desc: "Petualangan seru di dunia fantasi dengan grafis memukau",
+  //           image: "https://picsum.photos/seed/game1/800/400.jpg",
+  //           download: "https://example.com/adventure.apk",
+  //           tag: "v1.2 • Game",
+  //           size: "120MB",
+  //           rating: "4.5"
+  //         },
+  //         {
+  //           title: "Music Player",
+  //           desc: "Pemutar musik dengan equalizer canggih dan dukungan semua format",
+  //           image: "https://picsum.photos/seed/music1/800/400.jpg",
+  //           download: "https://example.com/musicplayer.apk",
+  //           tag: "v3.0 • Musik",
+  //           size: "15MB",
+  //           rating: "4.3"
+  //         },
+  //         {
+  //           title: "Fitness Tracker",
+  //           desc: "Pantau aktivitas kesehatan dan kebugaran harian Anda",
+  //           image: "https://picsum.photos/seed/fitness1/800/400.jpg",
+  //           download: "https://example.com/fitness.apk",
+  //           tag: "v1.8 • Kesehatan",
+  //           size: "32MB",
+  //           rating: "4.6"
+  //         }
+  //       ];
+        
+  //       sampleApps.forEach(app => {
+  //         const newRef = push(appsRef);
+  //         set(newRef, app);
+  //       });
+  //     }
+  //   }, { onlyOnce: true });
+  // } catch (error) {
+  //   console.error("Gagal terhubung ke Firebase:", error);
+  //   alert("Gagal terhubung ke database. Periksa koneksi internet Anda.");
+  // }
+</script>
+</body>
+</html>

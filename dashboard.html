@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Panel — My App Store</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --accent:#4f46e5; --accent-light:#818cf8; --muted:#64748b; --muted-light:#f1f5f9; --danger:#ef4444; --success:#10b981; --warning:#f59e0b; --border:#e2e8f0; --shadow:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -1px rgba(0,0,0,0.06); --shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -2px rgba(0,0,0,0.05);
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    body{margin:0;background:var(--bg);min-height:100vh;color:#1e293b;-webkit-font-smoothing:antialiased;line-height:1.6;}
+    /* layout + reuse styles from your original file (kept compact for readability) */
+    .dashboard{display:flex;min-height:100vh;}
+    .sidebar{width:260px;background:var(--card);box-shadow:var(--shadow);padding:24px 0;display:flex;flex-direction:column;}
+    .sidebar-header{padding:0 24px 24px;border-bottom:1px solid var(--border);}
+    .sidebar-logo{display:flex;align-items:center;gap:12px;}
+    .sidebar-logo-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-light));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;}
+    .sidebar-logo-text{font-size:20px;font-weight:700;color:#1e293b;}
+    .sidebar-nav{flex:1;padding:24px 0;}
+    .nav-item{display:flex;align-items:center;padding:12px 24px;color:var(--muted);text-decoration:none;font-weight:500;transition:all 0.2s ease;gap:12px;cursor:pointer;}
+    .nav-item:hover{background:var(--muted-light);color:var(--accent);}
+    .nav-item.active{background:rgba(79,70,229,0.1);color:var(--accent);border-left:3px solid var(--accent);}
+    .sidebar-footer{padding:24px;border-top:1px solid var(--border);}
+    .main-content{flex:1;padding:24px;overflow-y:auto;}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;}
+    .header-title{font-size:28px;font-weight:700;color:#1e293b;}
+    .header-actions{display:flex;gap:12px;}
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px;margin-bottom:32px;}
+    .stat-card{background:var(--card);border-radius:12px;padding:24px;box-shadow:var(--shadow);border:1px solid var(--border);transition:all .2s}
+    .stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+    .stat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .stat-title{font-size:14px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    .stat-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:white}
+    .stat-icon.apps{background:linear-gradient(135deg,var(--accent),var(--accent-light))}
+    .stat-icon.downloads{background:linear-gradient(135deg,var(--success),#34d399)}
+    .stat-icon.update{background:linear-gradient(135deg,var(--warning),#fbbf24)}
+    .stat-value{font-size:32px;font-weight:700;color:#1e293b;margin-bottom:4px}
+    .stat-desc{font-size:14px;color:var(--muted)}
+    .content-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden}
+    .card-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+    .card-title{font-size:18px;font-weight:600;color:#1e293b;margin:0}
+    .card-body{padding:24px}
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+    .app-list{display:flex;flex-direction:column;gap:16px}
+    .app-item{display:flex;gap:16px;padding:16px;border-radius:8px;background:var(--muted-light);transition:all .2s}
+    .app-item:hover{background:#e2e8f0;transform:translateY(-2px)}
+    .app-thumb{width:80px;height:80px;border-radius:8px;background-size:cover;background-position:center;flex-shrink:0;box-shadow:var(--shadow)}
+    .app-info{flex:1}
+    .app-title{font-size:16px;font-weight:600;color:#1e293b;margin:0 0 4px 0}
+    .app-meta{display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+    .app-meta-item{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+    .app-desc{font-size:14px;color:var(--muted);margin:0;line-height:1.4}
+    .app-actions{display:flex;flex-direction:column;gap:8px;justify-content:center}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+    .form-group{margin-bottom:20px}
+    .form-label{display:block;margin-bottom:8px;font-weight:500;font-size:14px;color:#334155}
+    .form-control{width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:15px;transition:all .2s;box-sizing:border-box}
+    .form-control:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,0.1)}
+    textarea.form-control{min-height:120px;resize:vertical}
+    .form-actions{display:flex;gap:12px;margin-top:24px}
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+    .empty-state-icon{font-size:48px;color:#cbd5e1;margin-bottom:16px}
+    .empty-state-title{font-size:18px;font-weight:600;color:#334155;margin:0 0 8px 0}
+    .empty-state-desc{margin:0}
+    .notification{position:fixed;top:20px;right:20px;padding:16px 20px;border-radius:8px;color:white;font-weight:500;box-shadow:var(--shadow-lg);z-index:1000;display:flex;align-items:center;gap:12px;min-width:300px;transform:translateX(120%);transition:transform .3s}
+    .notification.show{transform:translateX(0)}
+    .notification.success{background:var(--success)}
+    .notification.error{background:var(--danger)}
+    .notification-icon{font-size:20px}
+    .btn{display:inline-block;padding:12px 24px;border-radius:8px;border:none;background:var(--accent);color:white;font-weight:600;font-size:16px;cursor:pointer;text-align:center;transition:all .2s;text-decoration:none;box-shadow:var(--shadow)}
+    .btn:hover{background:#4338ca;transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+    .btn-block{display:block;width:100%}
+    .btn-icon{display:inline-flex;align-items:center;gap:8px}
+    .btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--border);box-shadow:none}
+    .btn-ghost:hover{background:var(--muted-light);border-color:var(--border)}
+    .btn-danger{background:var(--danger)}
+    .btn-danger:hover{background:#dc2626}
+    .btn-success{background:var(--success)}
+    .btn-success:hover{background:#059669}
+    .btn-sm{padding:8px 16px;font-size:14px}
+    .drive-tools{display:flex;gap:8px;align-items:center}
+    .img-preview{width:120px;height:80px;border-radius:8px;background:#f1f5f9;background-size:cover;background-position:center;border:1px solid var(--border);box-shadow:var(--shadow)}
+    @media (max-width:768px){.dashboard{flex-direction:column}.sidebar{width:100%;padding:16px 0}.sidebar-nav{display:flex;overflow-x:auto;padding:8px 16px;gap:8px}.nav-item{white-space:nowrap;padding:8px 16px;border-radius:8px}.nav-item.active{border-left:none;border-bottom:2px solid var(--accent)}.stats-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start;gap:16px}}
+  </style>
+</head>
+<body>
+  <div id="notification" class="notification">
+    <i class="notification-icon"></i>
+    <span class="notification-message"></span>
+  </div>
+
+  <!-- ADMIN DASHBOARD VIEW -->
+  <div id="dashboardView" class="dashboard">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">AP</div>
+          <div class="sidebar-logo-text">App Store</div>
+        </div>
+      </div>
+      
+      <div class="sidebar-nav">
+        <a class="nav-item active" data-tab="dashboard">
+          <i class="fas fa-tachometer-alt"></i>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" data-tab="apps">
+          <i class="fas fa-mobile-alt"></i>
+          <span>Kelola Aplikasi</span>
+        </a>
+        <a class="nav-item" data-tab="add">
+          <i class="fas fa-plus-circle"></i>
+          <span>Tambah Aplikasi</span>
+        </a>
+      </div>
+      
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-block" id="btnLogout">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="header">
+        <h1 class="header-title">Dashboard Admin</h1>
+        <div class="header-actions">
+          <a class="btn btn-ghost" href="/" target="_blank">
+            <i class="fas fa-store"></i> Lihat Store
+          </a>
+        </div>
+      </div>
+      
+      <!-- Dashboard Tab -->
+      <div id="dashboard-tab" class="tab-content active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-title">Total Aplikasi</div>
+              <div class="stat-icon apps"><i class="fas fa-mobile-alt"></i></div>
+            </div>
+            <div class="stat-value" id="totalApps">0</div>
+            <div class="stat-desc">Aplikasi terdaftar</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-title">Total Download</div>
+              <div class="stat-icon downloads"><i class="fas fa-download"></i></div>
+            </div>
+            <div class="stat-value" id="totalDownloads">0</div>
+            <div class="stat-desc">Download keseluruhan</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-title">Update Terakhir</div>
+              <div class="stat-icon update"><i class="fas fa-clock"></i></div>
+            </div>
+            <div class="stat-value" id="lastUpdate">—</div>
+            <div class="stat-desc">Terakhir diperbarui</div>
+          </div>
+        </div>
+        
+        <div class="content-card">
+          <div class="card-header"><h2 class="card-title">Aplikasi Terbaru</h2></div>
+          <div class="card-body">
+            <div class="app-list" id="recentApps">
+              <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                <div class="empty-state-title">Belum ada aplikasi</div>
+                <div class="empty-state-desc">Tambahkan aplikasi baru untuk memulai</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Manage Apps Tab -->
+      <div id="apps-tab" class="tab-content">
+        <div class="content-card">
+          <div class="card-header"><h2 class="card-title">Kelola Aplikasi</h2></div>
+          <div class="card-body">
+            <div class="app-list" id="appList">
+              <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                <div class="empty-state-title">Belum ada aplikasi</div>
+                <div class="empty-state-desc">Tambahkan aplikasi baru menggunakan tab "Tambah Aplikasi"</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Add App Tab -->
+      <div id="add-tab" class="tab-content">
+        <div class="content-card">
+          <div class="card-header"><h2 class="card-title" id="formTitle">Tambah Aplikasi Baru</h2></div>
+          <div class="card-body">
+            <form id="appForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="appTitle">Nama Aplikasi</label>
+                  <input type="text" id="appTitle" class="form-control" placeholder="Contoh: PhotoMagic" required>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label" for="appTag">Versi / Tag</label>
+                  <input type="text" id="appTag" class="form-control" placeholder="Contoh: v1.0 • Foto">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label" for="appCategory">Kategori</label>
+                  <input type="text" id="appCategory" class="form-control" placeholder="Contoh: Produktivitas">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label" for="appSize">Ukuran File</label>
+                  <input type="text" id="appSize" class="form-control" placeholder="Contoh: 15.2 MB">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="appImage">URL Gambar (thumbnail)</label>
+                  <input type="text" id="appImage" class="form-control" placeholder="https://domain.tld/path/to/image.jpg">
+                  <div style="margin-top:8px; display:flex; gap:8px; align-items:center;">
+                    <input id="driveUrl" class="form-control" placeholder="Tempel link share Google Drive di sini (optional)" style="flex:1;">
+                    <button type="button" id="btnDriveConvert" class="btn btn-ghost btn-sm">Generate from Drive</button>
+                    <div id="imgPreview" class="img-preview" title="Preview gambar"></div>
+                  </div>
+                  <small style="color:var(--muted);display:block;margin-top:6px;">Anda dapat menempelkan link berbagi Google Drive (file) lalu tekan Generate.</small>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label" for="appDownload">URL Download (apk / zip / halaman)</label>
+                  <input type="text" id="appDownload" class="form-control" placeholder="https://domain.tld/path/to/file.apk" required>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label" for="appDesc">Deskripsi singkat</label>
+                <textarea id="appDesc" class="form-control" placeholder="Deskripsikan aplikasimu..." required></textarea>
+              </div>
+              
+              <div class="form-actions">
+                <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Simpan Aplikasi</button>
+                <button type="button" class="btn btn-ghost" id="btnReset"><i class="fas fa-redo"></i> Reset Form</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + app logic -->
+  <script type="module">
+    // Firebase modular imports
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getDatabase, ref, push, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+    // === KONFIGURASI FIREBASE (pakai milik Anda) ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyBobcWFSycr2fBhqgNFGkOzwykUDhv-Ce8",
+      authDomain: "app-playstore-2b7ad.firebaseapp.com",
+      projectId: "app-playstore-2b7ad",
+      storageBucket: "app-playstore-2b7ad.firebasestorage.app",
+      messagingSenderId: "926168391971",
+      appId: "1:926168391971:web:61531c9666f3e6caa8ac96",
+      measurementId: "G-8M3RYBF007",
+      databaseURL: "https://app-playstore-2b7ad-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const appsRef = ref(db, 'apps');
+
+    const auth = getAuth(app);
+
+    // DOM helpers
+    const el = id => document.getElementById(id);
+    const btnLogout = el('btnLogout');
+    const appForm = el('appForm');
+    const btnReset = el('btnReset');
+    const appList = el('appList');
+    const recentApps = el('recentApps');
+    const appTitle = el('appTitle');
+    const appDesc = el('appDesc');
+    const appImage = el('appImage');
+    const appDownload = el('appDownload');
+    const appTag = el('appTag');
+    const appSize = el('appSize');
+    const appCategory = el('appCategory');
+    const formTitle = el('formTitle');
+    const totalApps = el('totalApps');
+    const totalDownloads = el('totalDownloads');
+    const lastUpdate = el('lastUpdate');
+    const notification = el('notification');
+    const notificationMessage = notification.querySelector('.notification-message');
+    const notificationIcon = notification.querySelector('.notification-icon');
+    const driveUrl = el('driveUrl');
+    const btnDriveConvert = el('btnDriveConvert');
+    const imgPreview = el('imgPreview');
+
+    let editingId = null;
+    let appsCache = {};
+
+    // AUTH: pastikan user sudah login
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        // jika tidak ada user → redirect ke login
+        window.location.href = 'index.html';
+      } else {
+        // user ada → init data
+        initAfterAuth();
+      }
+    });
+
+    function initAfterAuth(){
+      setupEventListeners();
+      setupNavigation();
+      loadApps();
+    }
+
+    function setupEventListeners(){
+      btnLogout.addEventListener('click', handleLogout);
+      appForm.addEventListener('submit', handleFormSubmit);
+      btnReset.addEventListener('click', clearForm);
+      btnDriveConvert.addEventListener('click', handleDriveConvert);
+      // live preview for appImage input
+      appImage.addEventListener('input', () => updatePreview(appImage.value.trim()));
+    }
+
+    function setupNavigation(){
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+          e.preventDefault();
+          const tab = item.getAttribute('data-tab');
+          switchTab(tab);
+          document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+          item.classList.add('active');
+        });
+      });
+    }
+
+    function handleLogout(){
+      signOut(auth).then(() => {
+        showNotification('Logout berhasil. Mengalihkan ke halaman login...');
+        setTimeout(() => { window.location.href = 'index.html'; }, 700);
+      }).catch(err => {
+        console.error(err);
+        showNotification('Gagal logout.', 'error');
+      });
+    }
+
+    function switchTab(tabName){
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      const selectedTab = document.getElementById(`${tabName}-tab`);
+      if(selectedTab) selectedTab.classList.add('active');
+    }
+
+    function showNotification(message, type = 'success'){
+      notificationMessage.textContent = message;
+      notification.className = `notification ${type}`;
+      if (type === 'success') notificationIcon.className = 'notification-icon fas fa-check-circle';
+      else notificationIcon.className = 'notification-icon fas fa-exclamation-circle';
+      notification.classList.add('show');
+      setTimeout(() => notification.classList.remove('show'), 3000);
+    }
+
+    // ---------- Load Apps ----------
+    function loadApps(){
+      onValue(appsRef, (snapshot) => {
+        const data = snapshot.val() || {};
+        appsCache = data;
+        totalApps.textContent = Object.keys(data).length;
+
+        let downloads = 0;
+        let latestUpdate = null;
+        Object.values(data).forEach(app => {
+          downloads += app.downloads || 0;
+          if (app.updatedAt && (!latestUpdate || app.updatedAt > latestUpdate)) latestUpdate = app.updatedAt;
+        });
+
+        totalDownloads.textContent = downloads.toLocaleString();
+        lastUpdate.textContent = latestUpdate ? new Date(latestUpdate).toLocaleDateString('id-ID') : '—';
+
+        renderAdminList();
+        renderRecentApps();
+      }, (err) => {
+        console.error('Firebase read error', err);
+        appList.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="empty-state-title">Gagal memuat data</div><div class="empty-state-desc">Coba lagi nanti</div></div>';
+      });
+    }
+
+    function renderAdminList(){
+      appList.innerHTML = '';
+      const arr = Object.keys(appsCache).map(k => ({ id:k, ...(appsCache[k]) }));
+      if(arr.length === 0){
+        appList.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><div class="empty-state-title">Belum ada aplikasi</div><div class="empty-state-desc">Tambahkan aplikasi baru menggunakan tab "Tambah Aplikasi"</div></div>';
+        return;
+      }
+      arr.sort((a,b) => (a.title || '').localeCompare(b.title || ''));
+      arr.forEach(it => {
+        const node = document.createElement('div');
+        node.className = 'app-item';
+        node.innerHTML = `
+          <div class="app-thumb" style="background-image:url('${escapeHtml(it.image||'https://via.placeholder.com/200')}')"></div>
+          <div class="app-info">
+            <h3 class="app-title">${escapeHtml(it.title||'Untitled')}</h3>
+            <div class="app-meta">
+              <div class="app-meta-item"><i class="fas fa-tag"></i> ${escapeHtml(it.tag||'—')}</div>
+              <div class="app-meta-item"><i class="fas fa-folder"></i> ${escapeHtml(it.category||'—')}</div>
+              <div class="app-meta-item"><i class="fas fa-hdd"></i> ${escapeHtml(it.size||'—')}</div>
+            </div>
+            <p class="app-desc">${escapeHtml(truncate(it.desc||'',120))}</p>
+          </div>
+          <div class="app-actions">
+            <button class="btn btn-sm" data-id="${it.id}" data-action="edit"><i class="fas fa-edit"></i> Edit</button>
+            <button class="btn btn-danger btn-sm" data-id="${it.id}" data-action="delete"><i class="fas fa-trash"></i> Hapus</button>
+          </div>
+        `;
+        appList.appendChild(node);
+      });
+
+      appList.querySelectorAll('button[data-action]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = b.getAttribute('data-id');
+          const action = b.getAttribute('data-action');
+          if(action === 'edit') startEdit(id);
+          if(action === 'delete') doDelete(id);
+        });
+      });
+    }
+
+    function renderRecentApps(){
+      recentApps.innerHTML = '';
+      const arr = Object.keys(appsCache).map(k => ({ id:k, ...(appsCache[k]) }));
+      if(arr.length === 0){
+        recentApps.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><div class="empty-state-title">Belum ada aplikasi</div><div class="empty-state-desc">Tambahkan aplikasi baru untuk memulai</div></div>';
+        return;
+      }
+      arr.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const recent = arr.slice(0,5);
+      recent.forEach(it => {
+        const node = document.createElement('div');
+        node.className = 'app-item';
+        node.innerHTML = `
+          <div class="app-thumb" style="background-image:url('${escapeHtml(it.image||'https://via.placeholder.com/200')}')"></div>
+          <div class="app-info">
+            <h3 class="app-title">${escapeHtml(it.title||'Untitled')}</h3>
+            <div class="app-meta">
+              <div class="app-meta-item"><i class="fas fa-tag"></i> ${escapeHtml(it.tag||'—')}</div>
+              <div class="app-meta-item"><i class="fas fa-folder"></i> ${escapeHtml(it.category||'—')}</div>
+              <div class="app-meta-item"><i class="fas fa-download"></i> ${(it.downloads || 0).toLocaleString()}</div>
+            </div>
+            <p class="app-desc">${escapeHtml(truncate(it.desc||'',80))}</p>
+          </div>
+          <div class="app-actions">
+            <button class="btn btn-sm" data-id="${it.id}" data-action="edit"><i class="fas fa-edit"></i></button>
+          </div>
+        `;
+        recentApps.appendChild(node);
+      });
+
+      recentApps.querySelectorAll('button[data-action]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = b.getAttribute('data-id');
+          startEdit(id);
+        });
+      });
+    }
+
+    // ---------- Form Actions ----------
+    function handleFormSubmit(e){
+      e.preventDefault();
+      const data = {
+        title: appTitle.value.trim() || 'Untitled',
+        desc: appDesc.value.trim() || '',
+        image: appImage.value.trim() || 'https://via.placeholder.com/800x400?text=No+Image',
+        download: appDownload.value.trim() || '#',
+        tag: appTag.value.trim() || '',
+        size: appSize.value.trim() || '',
+        category: appCategory.value.trim() || '',
+        downloads: editingId ? (appsCache[editingId]?.downloads || 0) : 0,
+        updatedAt: Date.now()
+      };
+      saveApp(data);
+    }
+
+    async function saveApp(data){
+      try {
+        if(editingId){
+          const uref = ref(db, 'apps/' + editingId);
+          await update(uref, data);
+          showNotification('Aplikasi berhasil diperbarui!');
+        } else {
+          const newRef = push(appsRef);
+          await set(newRef, data);
+          showNotification('Aplikasi berhasil ditambahkan!');
+        }
+        clearForm();
+        // pindah ke tab kelola
+        document.querySelector('.nav-item[data-tab="apps"]').click();
+      } catch(err){
+        console.error(err);
+        showNotification('Terjadi error saat menyimpan data. Cek console.', 'error');
+      }
+    }
+
+    function startEdit(id){
+      const item = appsCache[id];
+      if(!item){ showNotification('Data tidak ditemukan.', 'error'); return; }
+      editingId = id;
+      appTitle.value = item.title || '';
+      appDesc.value = item.desc || '';
+      appImage.value = item.image || '';
+      appDownload.value = item.download || '';
+      appTag.value = item.tag || '';
+      appSize.value = item.size || '';
+      appCategory.value = item.category || '';
+      formTitle.textContent = 'Edit Aplikasi';
+      document.querySelector('.nav-item[data-tab="add"]').click();
+      window.scrollTo({ top:0, behavior:'smooth' });
+      updatePreview(appImage.value || '');
+      showNotification('Mode edit aktif. Perbarui data dan simpan perubahan.');
+    }
+
+    async function doDelete(id){
+      if(!confirm('Yakin ingin menghapus aplikasi ini?')) return;
+      try {
+        await remove(ref(db, 'apps/' + id));
+        showNotification('Aplikasi berhasil dihapus!');
+      } catch(err){
+        console.error(err);
+        showNotification('Gagal menghapus. Cek console.', 'error');
+      }
+    }
+
+    function clearForm(){
+      editingId = null;
+      appTitle.value = '';
+      appDesc.value = '';
+      appImage.value = '';
+      appDownload.value = '';
+      appTag.value = '';
+      appSize.value = '';
+      appCategory.value = '';
+      formTitle.textContent = 'Tambah Aplikasi Baru';
+      appForm.classList.remove('was-validated');
+      updatePreview('');
+    }
+
+    // ---------- Drive link generator ----------
+    // Convert Google Drive share link to direct view/download link
+ // 🔥 Fungsi konversi link Google Drive jadi direct link (thumbnail)
+    function convertDriveLinkToDirect(url){
+      if(!url) return '';
+      try {
+        const u = url.trim();
+        if(u.includes('drive.google.com/uc')) return u;
+
+        const patterns = [
+          /\/d\/([a-zA-Z0-9_-]{10,})/,
+          /id=([a-zA-Z0-9_-]{10,})/,
+          /\/file\/d\/([a-zA-Z0-9_-]{10,})/,
+        ];
+        let id = null;
+        for(const r of patterns){
+          const m = u.match(r);
+          if(m && m[1]){ id = m[1]; break; }
+        }
+        if(!id){
+          const parts = u.split('/');
+          const candidate = parts[parts.length-1] || parts[parts.length-2];
+          if(candidate && /^[a-zA-Z0-9_-]{10,}$/.test(candidate)) id = candidate;
+        }
+        if(!id) return '';
+
+        // ✅ pakai thumbnail biar bisa tampil di background/preview
+        return `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
+      } catch(e){
+        return '';
+      }
+    }
+
+    // Load produk dari localStorage
+    document.addEventListener("DOMContentLoaded", loadProducts);
+
+    // Preview gambar otomatis saat input link
+    document.getElementById("productImage").addEventListener("input", function(){
+      const preview = document.getElementById("preview");
+      const link = convertDriveLinkToDirect(this.value);
+      if(link){
+        preview.src = link;
+        preview.style.display = "block";
+      } else {
+        preview.style.display = "none";
+      }
+    });
+
+    function addProduct(){
+      const name = document.getElementById("productName").value.trim();
+      const desc = document.getElementById("productDesc").value.trim();
+      const imageInput = document.getElementById("productImage").value.trim();
+      const image = convertDriveLinkToDirect(imageInput);
+
+      if(name && desc && image){
+        const product = { name, desc, image };
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+        products.push(product);
+        localStorage.setItem("products", JSON.stringify(products));
+        renderProduct(product, products.length - 1);
+        document.getElementById("productName").value = "";
+        document.getElementById("productDesc").value = "";
+        document.getElementById("productImage").value = "";
+        document.getElementById("preview").style.display = "none";
+      } else {
+        alert("Harap isi semua field dengan benar!");
+      }
+    }
+
+    function loadProducts(){
+      let products = JSON.parse(localStorage.getItem("products")) || [];
+      products.forEach((p, i) => renderProduct(p, i));
+    }
+
+    function renderProduct(product, index){
+      const list = document.getElementById("productList");
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.innerHTML = `
+        <button class="delete-btn" onclick="deleteProduct(${index})">Hapus</button>
+        <img src="${product.image}" alt="${product.name}">
+        <div class="info">
+          <h3>${product.name}</h3>
+          <p>${product.desc}</p>
+        </div>
+      `;
+      list.appendChild(card);
+    }
+
+    function deleteProduct(index){
+      let products = JSON.parse(localStorage.getItem("products")) || [];
+      products.splice(index, 1);
+      localStorage.setItem("products", JSON.stringify(products));
+      document.getElementById("productList").innerHTML = "";
+      loadProducts();
+    }
+    // Handler when tombol Generate ditekan
+    function handleDriveConvert(){
+      const drive = driveUrl.value.trim();
+      if(!drive){ showNotification('Masukkan link Google Drive terlebih dahulu.', 'error'); return; }
+      const direct = convertDriveLinkToDirect(drive);
+      if(!direct){ showNotification('Tidak dapat mengekstrak ID file dari URL Drive.', 'error'); return; }
+      appImage.value = direct;
+      updatePreview(direct);
+      showNotification('Link Drive dikonversi. Preview diperbarui.');
+    }
+
+    function updatePreview(url){
+      if(!url){ imgPreview.style.backgroundImage = ''; imgPreview.title = 'Preview kosong'; return; }
+      imgPreview.style.backgroundImage = `url('${url}')`;
+      imgPreview.title = url;
+    }
+
+    // ---------- Helpers ----------
+    function truncate(s,n=120){ return s.length>n ? s.slice(0,n-1)+'…' : s; }
+    function escapeHtml(s=''){
+      return String(s).replace(/[&<>"']/g, function(m){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+      });
+    }
+  </script>
+
+</body>
+</html>

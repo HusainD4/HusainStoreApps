@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login Admin — App Store</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --accent:#4f46e5; --border:#e2e8f0; --muted:#64748b; --shadow:0 4px 6px -1px rgba(0,0,0,0.1);
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    body{margin:0; background:var(--bg); min-height:100vh; display:flex; align-items:center; justify-content:center; color:#1e293b;}
+    .card{background:var(--card); padding:28px; border-radius:12px; box-shadow:var(--shadow); width:380px; border:1px solid var(--border);}
+    h1{margin:0 0 16px 0; font-size:20px;}
+    .form-group{margin-bottom:12px;}
+    .form-control{width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); box-sizing:border-box;}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;border:none;background:var(--accent);color:white;font-weight:600;cursor:pointer;}
+    .muted{color:var(--muted); font-size:14px;}
+    .links{margin-top:12px; display:flex; justify-content:space-between; gap:8px;}
+    .btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--border);}
+    .note{margin-top:12px;font-size:13px;color:var(--muted);}
+    .notification{margin-top:12px;padding:10px;border-radius:8px;display:none;}
+    .notification.show{display:block;}
+    .notification.success{background:#dcfce7;color:#064e3b;}
+    .notification.error{background:#fee2e2;color:#7f1d1d;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Login Admin</h1>
+    <div class="form-group">
+      <label class="muted">Email</label>
+      <input id="email" class="form-control" type="email" placeholder="admin@contoh.com">
+    </div>
+    <div class="form-group">
+      <label class="muted">Password</label>
+      <input id="password" class="form-control" type="password" placeholder="••••••••">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button id="btnLogin" class="btn"><i class="fas fa-right-to-bracket"></i> Masuk</button>
+      <!-- <button id="btnDemo" class="btn btn-ghost">Demo</button> -->
+    </div>
+    <div class="links">
+      <!-- <a href="#" id="btnForgot" class="muted">Lupa password?</a> -->
+      <!-- <a href="#" class="muted">Butuh akun?</a> -->
+    </div>
+
+    <div id="notif" class="notification"></div>
+
+     <!-- <p class="note">Halaman admin menggunakan Firebase Authentication. Jika Anda belum memiliki user, gunakan tombol <strong>Demo</strong> untuk membuat akun demo (email acak) — cocok untuk pengujian lokal.</p> -->
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+    // Gunakan konfigurasi yang sama seperti admin.html
+    const firebaseConfig = {
+      apiKey: "AIzaSyBobcWFSycr2fBhqgNFGkOzwykUDhv-Ce8",
+      authDomain: "app-playstore-2b7ad.firebaseapp.com",
+      projectId: "app-playstore-2b7ad",
+      storageBucket: "app-playstore-2b7ad.firebasestorage.app",
+      messagingSenderId: "926168391971",
+      appId: "1:926168391971:web:61531c9666f3e6caa8ac96",
+      measurementId: "G-8M3RYBF007",
+      databaseURL: "https://app-playstore-2b7ad-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // DOM
+    const emailEl = document.getElementById('email');
+    const passEl = document.getElementById('password');
+    const btnLogin = document.getElementById('btnLogin');
+    const btnDemo = document.getElementById('btnDemo');
+    const notif = document.getElementById('notif');
+    const btnForgot = document.getElementById('btnForgot');
+
+    function showNotif(msg, type='success'){
+      notif.textContent = msg;
+      notif.className = 'notification show ' + (type==='error' ? 'error' : 'success');
+      setTimeout(()=> notif.classList.remove('show'), 3500);
+    }
+
+    btnLogin.addEventListener('click', async () => {
+      const email = emailEl.value.trim();
+      const pass = passEl.value;
+      if(!email || !pass){ showNotif('Email dan password wajib diisi.', 'error'); return; }
+
+      try{
+        await signInWithEmailAndPassword(auth, email, pass);
+        showNotif('Login berhasil. Mengalihkan ke admin...');
+        // onAuthStateChanged listener akan mengarahkan
+      } catch(err){
+        console.error(err);
+        showNotif('Gagal login: ' + (err.message || 'error'), 'error');
+      }
+    });
+
+    // // Tombol demo: buat akun demo otomatis (untuk pengujian)
+    // btnDemo.addEventListener('click', async () => {
+    //   const demoEmail = `demo-${Date.now()}@example.com`;
+    //   const demoPass = 'Demo#123456';
+    //   try{
+    //     await createUserWithEmailAndPassword(auth, demoEmail, demoPass);
+    //     showNotif(`Akun demo dibuat: ${demoEmail} / ${demoPass}`);
+    //   } catch(err){
+    //     console.error(err);
+    //     showNotif('Gagal buat akun demo: ' + (err.message || ''), 'error');
+    //   }
+    // });
+
+    // btnForgot.addEventListener('click', async (e) => {
+    //   e.preventDefault();
+    //   const email = emailEl.value.trim();
+    //   if(!email){ showNotif('Masukkan email untuk reset password.', 'error'); return; }
+    //   try{
+    //     await sendPasswordResetEmail(auth, email);
+    //     showNotif('Link reset password terkirim ke email.');
+    //   } catch(err){
+    //     console.error(err);
+    //     showNotif('Gagal kirim reset: ' + (err.message||''), 'error');
+    //   }
+    // });
+
+    // Redirect saat sudah login
+    onAuthStateChanged(auth, user => {
+      if(user){
+        // masuk → admin
+        window.location.href = 'dashboard.html';
+      }
+    });
+  </script>
+</body>
+</html>
